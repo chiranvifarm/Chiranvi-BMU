@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { shouldRefuseDemoLogin } from "@/scripts/demo/local-only-check.mjs";
 
 /*
   Keeps the Supabase login fresh. Runs before every page (called from proxy.ts in the project root):
@@ -28,7 +29,14 @@ export async function updateSession(request: NextRequest) {
   );
 
   // Checks the login and renews it if needed. Keep this straight after createServerClient.
-  await supabase.auth.getClaims();
+  const { data } = await supabase.auth.getClaims();
+
+  // A demo number's login only works on the local demo: anywhere else it is refused and forgotten
+  if (shouldRefuseDemoLogin(data?.claims.phone, process.env)) {
+    const refusal = new NextResponse("Demo logins only work on the local demo.", { status: 403 });
+    for (const { name } of request.cookies.getAll()) if (name.startsWith("sb-")) refusal.cookies.delete(name);
+    return refusal;
+  }
 
   return response;
 }

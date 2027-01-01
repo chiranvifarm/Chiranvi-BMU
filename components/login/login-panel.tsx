@@ -21,6 +21,9 @@ import styles from "./login-panel.module.css";
   no connection) shows in red under the field.
 */
 
+// The local demo's logins (app/api/demo-accounts); none anywhere else
+type DemoLogins = { accounts: { role: string; mobileNumber: string }[]; code?: string };
+
 type LoginStep = "enter-mobile-number" | "verify-otp" | "otp-expired";
 
 const OTP_LENGTH = 6;
@@ -83,6 +86,16 @@ export default function LoginPanel({
   const [waitingFor, setWaitingFor] = useState<"sending" | "checking" | null>(null);
   // A problem to show in red (wrong code, couldn't send …)
   const [problem, setProblem] = useState("");
+  const [demoLogins, setDemoLogins] = useState<DemoLogins>({ accounts: [] });
+
+  // Only asked for in development; the server answers an empty list unless the database is local too
+  useEffect(() => {
+    if (process.env.NODE_ENV === "production") return;
+    fetch("/api/demo-accounts")
+      .then((answer) => answer.json())
+      .then(setDemoLogins)
+      .catch(() => {});
+  }, []);
 
   const isMobileNumberComplete = mobileNumberDigits.length === 10;
   const isOtpComplete = otpDigits.every((otpDigit) => otpDigit !== "");
@@ -280,6 +293,19 @@ export default function LoginPanel({
             <p className={styles["login-footnote"]}>
               By continuing you agree to our <Link href="#">Terms</Link> and <Link href="#">Privacy Policy</Link>
             </p>
+            {demoLogins.accounts.length > 0 && (
+              <p className={styles["login-footnote"]}>
+                Local demo (code {demoLogins.code}):
+                {demoLogins.accounts.map((account) => (
+                  <span key={account.mobileNumber}>
+                    {" "}
+                    <button type="button" className={styles["login-footnote-button"]} onClick={() => setMobileNumberDigits(account.mobileNumber)}>
+                      {account.role}
+                    </button>
+                  </span>
+                ))}
+              </p>
+            )}
           </form>
         )}
 

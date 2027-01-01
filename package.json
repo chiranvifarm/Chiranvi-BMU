@@ -6,7 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "demo": "node scripts/demo/start.mjs",
+    "demo:reset": "node scripts/demo/start.mjs --reset",
+    "demo:test": "node --test scripts/demo/demo.test.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.7.0",
@@ -23,6 +26,7 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "embedded-postgres": "17.12.0-beta.19",
     "eslint": "^9",
     "eslint-config-next": "16.4.3",
     "tailwindcss": "^4",

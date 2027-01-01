@@ -7,7 +7,8 @@ import { createClient } from "@/lib/supabase/client";
   The database's rules decide who may read, add and change them (Roles & permissions → Events).
 */
 
-export type GuestPaymentStatus = "Pending" | "Paid";
+// Cancelled: their ticket was cancelled (supabase/migrations/0069_cancel_event_tickets.sql)
+export type GuestPaymentStatus = "Pending" | "Paid" | "Cancelled";
 
 export type EventGuest = {
   id: string;
@@ -16,6 +17,7 @@ export type EventGuest = {
   address: string;
   peopleCount: number;
   paymentStatus: GuestPaymentStatus;
+  amountPaid: number | null; // rupees for the whole booking, less than the price if they bargained (null: not paid)
 };
 
 export type FarmEvent = {
@@ -42,6 +44,7 @@ type GuestRow = {
   address: string;
   people_count: number;
   payment_status: GuestPaymentStatus;
+  amount_paid_paise: number | null;
   created_at: string;
 };
 
@@ -81,6 +84,8 @@ function toEvent(row: EventRow): FarmEvent {
         address: guest.address,
         peopleCount: guest.people_count,
         paymentStatus: guest.payment_status,
+        // Paid before amounts were kept (0070): the full price
+        amountPaid: guest.payment_status === "Pending" ? null : (guest.amount_paid_paise ?? guest.people_count * row.price_paise) / 100,
       })),
   };
 }
@@ -134,10 +139,32 @@ function subscribe(onChange: () => void) {
 export function useFarmEvents() {
   return useSyncExternalStore(subscribe, () => state, () => LOADING);
 }
-// How many people are coming, counting everyone in each booking
+// How many people are coming, counting everyone in each booking (not the cancelled ones)
 export function countPeople(event: FarmEvent) {
-  return event.guests.reduce((total, guest) => total + guest.peopleCount, 0);
+  return event.guests.reduce((total, guest) => total + (guest.paymentStatus === "Cancelled" ? 0 : guest.peopleCount), 0);
 }
+
+// Each paid guest has one ticket, for everyone in their booking
+export function countTickets(event: FarmEvent) {
+  return event.guests.filter((guest) => guest.paymentStatus === "Paid").length;
+}
+
+// Rupees the paid guests really paid
+export function countRevenue(event: FarmEvent) {
+  return event.guests.reduce((total, guest) => total + (guest.paymentStatus === "Paid" ? (guest.amountPaid ?? 0) : 0), 0);
+}
+
+// The bookings that paid less than the full price: what they paid, and what the full price was (rupees)
+export function countBargained(event: FarmEvent) {
+  const fullPrice = (guest: EventGuest) => guest.peopleCount * event.price;
+  const bargained = event.guests.filter((guest) => guest.paymentStatus === "Paid" && (guest.amountPaid ?? 0) < fullPrice(guest));
+  return {
+    paid: bargained.reduce((total, guest) => total + (guest.amountPaid ?? 0), 0),
+    fullPrice: bargained.reduce((total, guest) => total + fullPrice(guest), 0),
+  };
+}
+
+const toPaise = (rupees: number | null) => (rupees === null ? null : Math.round(rupees * 100));
 
 export async function createFarmEvent(event: NewFarmEvent): Promise<string | null> {
   const { error } = await createClient().from("events").insert({
@@ -174,6 +201,7 @@ export async function addEventGuest(eventId: string, guest: NewEventGuest): Prom
     address: guest.address.trim(),
     people_count: guest.peopleCount,
     payment_status: guest.paymentStatus,
+    amount_paid_paise: toPaise(guest.amountPaid),
   });
   if (error) {
     console.error("The guest was not saved:", error.message);
@@ -181,4 +209,32 @@ export async function addEventGuest(eventId: string, guest: NewEventGuest): Prom
   }
   await loadEvents();
   return null;
+}
+
+// Pending → Paid, or Paid → Cancelled. Only from the status shown, in case someone else just changed it.
+async function changePayment(
+  guestId: string,
+  from: GuestPaymentStatus,
+  changes: { payment_status: GuestPaymentStatus; amount_paid_paise?: number | null },
+): Promise<string | null> {
+  const { data, error } = await createClient()
+    .from("event_guests")
+    .update(changes)
+    .eq("id", guestId)
+    .eq("payment_status", from)
+    .select("id");
+  await loadEvents();
+  if (error) {
+    console.error("The payment status was not changed:", error.message);
+    return "Couldn't save the change. Please try again.";
+  }
+  return data.length ? null : "Nothing was changed. Check the guest list, or ask the owner for Edit permission.";
+}
+
+export function markGuestPaid(guestId: string, amountPaid: number) {
+  return changePayment(guestId, "Pending", { payment_status: "Paid", amount_paid_paise: toPaise(amountPaid) });
+}
+
+export function cancelGuestTicket(guestId: string) {
+  return changePayment(guestId, "Paid", { payment_status: "Cancelled" });
 }

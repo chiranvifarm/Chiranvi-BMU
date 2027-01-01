@@ -67,6 +67,30 @@
   color: #1f4d2e;
 }
 
+.admin-event-card-totals {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(10 * var(--admin-pixel));
+  margin-top: calc(12 * var(--admin-pixel));
+  padding-top: calc(12 * var(--admin-pixel));
+  border-top: 1px solid #ecece6;
+}
+
+/* Revenue sits under the price, on the right */
+.admin-event-card-totals > :nth-child(2) {
+  text-align: right;
+}
+
+.admin-event-card-totals > :nth-child(3) {
+  grid-column: 1 / -1;
+}
+
+.admin-event-question {
+  font-size: calc(13.5 * var(--admin-pixel));
+  line-height: 1.6;
+  color: #1b2a20;
+}
+
 .admin-event-empty {
   padding: calc(40 * var(--admin-pixel)) 0;
   font-size: calc(13.5 * var(--admin-pixel));
@@ -179,6 +203,21 @@
   height: calc(96 * var(--admin-pixel));
   padding: calc(10 * var(--admin-pixel)) calc(12 * var(--admin-pixel));
   resize: vertical;
+}
+
+/* A guest's ticket: the shadow follows its shape, so the white edges and notches are visible */
+.admin-event-ticket {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(16 * var(--admin-pixel));
+}
+
+.admin-event-ticket-picture {
+  width: min(calc(340 * var(--admin-pixel)), 100%);
+  height: auto;
+  border-radius: calc(13 * var(--admin-pixel));
+  filter: drop-shadow(0 2px 8px rgba(31, 77, 46, 0.2));
 }
 
 @media (max-width: 1100px) {

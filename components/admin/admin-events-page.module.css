@@ -1,0 +1,234 @@
+/*
+  Events page (admin-events-page.tsx): event cards, one event's details and the forms' extras.
+  Chiranvi colours only (red only for errors). Sizes use --admin-pixel.
+*/
+
+.admin-event-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: calc(14 * var(--admin-pixel));
+}
+
+.admin-event-card {
+  position: relative;
+  padding: calc(18 * var(--admin-pixel)) calc(22 * var(--admin-pixel));
+  border: 1px solid #e7e8e2;
+  border-radius: calc(14 * var(--admin-pixel));
+  background: #ffffff;
+  overflow-wrap: anywhere;
+}
+
+.admin-event-card:hover {
+  border-color: #2f6b3a;
+}
+
+.admin-event-card-name {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--font-ubuntu), sans-serif;
+  font-size: calc(18 * var(--admin-pixel));
+  font-weight: 700;
+  text-align: left;
+  color: #1b2a20;
+  cursor: pointer;
+}
+
+/* Makes the whole card the button */
+.admin-event-card-name::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: calc(14 * var(--admin-pixel));
+}
+
+.admin-event-card-name:focus-visible {
+  outline: none;
+}
+
+.admin-event-card-name:focus-visible::after {
+  outline: 2px solid #1f4d2e;
+  outline-offset: 2px;
+}
+
+.admin-event-card-line {
+  margin-top: calc(5 * var(--admin-pixel));
+  font-size: calc(13 * var(--admin-pixel));
+  color: #6b736c;
+}
+
+.admin-event-card-numbers {
+  display: flex;
+  justify-content: space-between;
+  gap: calc(10 * var(--admin-pixel));
+  margin-top: calc(14 * var(--admin-pixel));
+  font-size: calc(13.5 * var(--admin-pixel));
+  font-weight: 600;
+  color: #1f4d2e;
+}
+
+.admin-event-card-totals {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(10 * var(--admin-pixel));
+  margin-top: calc(12 * var(--admin-pixel));
+  padding-top: calc(12 * var(--admin-pixel));
+  border-top: 1px solid #ecece6;
+}
+
+/* Revenue sits under the price, on the right */
+.admin-event-card-totals > :nth-child(2) {
+  text-align: right;
+}
+
+.admin-event-card-totals > :nth-child(3) {
+  grid-column: 1 / -1;
+}
+
+.admin-event-question {
+  font-size: calc(13.5 * var(--admin-pixel));
+  line-height: 1.6;
+  color: #1b2a20;
+}
+
+.admin-event-empty {
+  padding: calc(40 * var(--admin-pixel)) 0;
+  font-size: calc(13.5 * var(--admin-pixel));
+  text-align: center;
+  color: #6b736c;
+}
+
+.admin-event-problem {
+  font-size: calc(13 * var(--admin-pixel));
+  color: #c0392b;
+}
+
+.admin-event-back-button {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  font-size: calc(13.5 * var(--admin-pixel));
+  font-weight: 600;
+  color: #1f4d2e;
+  cursor: pointer;
+}
+
+.admin-event-back-button:hover {
+  text-decoration: underline;
+}
+
+.admin-event-details {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: calc(16 * var(--admin-pixel));
+}
+
+/* Activities and rules can be long: half the row each */
+.admin-event-details > :nth-child(n + 5) {
+  grid-column: span 2;
+}
+
+.admin-event-detail-label {
+  font-size: calc(12 * var(--admin-pixel));
+  color: #6b736c;
+}
+
+.admin-event-detail-value {
+  margin: calc(3 * var(--admin-pixel)) 0 0;
+  font-size: calc(14 * var(--admin-pixel));
+  font-weight: 600;
+  color: #1b2a20;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.admin-event-guest-address {
+  min-width: calc(180 * var(--admin-pixel));
+  overflow-wrap: anywhere;
+}
+
+.admin-event-toggles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(14 * var(--admin-pixel));
+}
+
+.admin-event-toggle {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: calc(10 * var(--admin-pixel));
+  padding: calc(4 * var(--admin-pixel)) 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  font-size: calc(13.5 * var(--admin-pixel));
+  font-weight: 600;
+  color: #1b2a20;
+  cursor: pointer;
+}
+
+.admin-event-toggle-track {
+  position: relative;
+  width: calc(42 * var(--admin-pixel));
+  height: calc(24 * var(--admin-pixel));
+  border-radius: 9999px;
+  background: #cfd4cc;
+  transition: background-color 150ms ease;
+}
+
+.admin-event-toggle-track::after {
+  content: "";
+  position: absolute;
+  top: calc(3 * var(--admin-pixel));
+  left: calc(3 * var(--admin-pixel));
+  width: calc(18 * var(--admin-pixel));
+  height: calc(18 * var(--admin-pixel));
+  border-radius: 50%;
+  background: #ffffff;
+  transition: transform 150ms ease;
+}
+
+.admin-event-toggle[aria-checked="true"] .admin-event-toggle-track {
+  background: #2f6b3a;
+}
+
+.admin-event-toggle[aria-checked="true"] .admin-event-toggle-track::after {
+  transform: translateX(calc(18 * var(--admin-pixel)));
+}
+
+.admin-event-textarea {
+  height: calc(96 * var(--admin-pixel));
+  padding: calc(10 * var(--admin-pixel)) calc(12 * var(--admin-pixel));
+  resize: vertical;
+}
+
+/* A guest's ticket: the shadow follows its shape, so the white edges and notches are visible */
+.admin-event-ticket {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(16 * var(--admin-pixel));
+}
+
+.admin-event-ticket-picture {
+  width: min(calc(340 * var(--admin-pixel)), 100%);
+  height: auto;
+  border-radius: calc(13 * var(--admin-pixel));
+  filter: drop-shadow(0 2px 8px rgba(31, 77, 46, 0.2));
+}
+
+@media (max-width: 1100px) {
+  .admin-event-grid,
+  .admin-event-details {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .admin-event-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

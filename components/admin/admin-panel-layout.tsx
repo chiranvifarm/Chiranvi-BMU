@@ -167,6 +167,12 @@ const panelPageGroups: { title: string; pages: PanelPage[] }[] = [
         access: "coupons",
         iconPaths: ["M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4V7Z", "M10 7v2", "M10 11v2", "M10 15v2"],
       },
+      {
+        href: "/admin/events",
+        label: "Events",
+        access: "events",
+        iconPaths: ["M4 6h16v14H4z", "M4 10h16", "M8 3.5v4", "M16 3.5v4"],
+      },
     ],
   },
   {

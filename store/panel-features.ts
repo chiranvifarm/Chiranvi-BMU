@@ -18,6 +18,7 @@ export const PANEL_FEATURES = [
   { key: "routes", label: "Routes & agents", group: "Operations", description: "Delivery routes and agents" },
   { key: "reports", label: "Reports", group: "Business", description: "Sales and delivery reports" },
   { key: "coupons", label: "Coupons & offers", group: "Business", description: "Discount coupons and offers" },
+  { key: "events", label: "Events", group: "Business", description: "Farm events and their guests" },
 ] as const;
 
 export type PanelFeature = (typeof PANEL_FEATURES)[number]["key"];
